@@ -2,10 +2,31 @@
 name = "vision-pipelines-cookbook"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies= []
+dependencies = [
+    "addict>=2.4.0",
+    "einops>=0.8.1",
+    "fastapi>=0.138.0",
+    "huggingface-hub>=0.34.0",
+    "numpy>=2.5.0",
+    "opencv-python>=4.13.0.92",
+    "omegaconf>=2.3.0",
+    "python-multipart>=0.0.32",
+    "safetensors>=0.6.2",
+    "uvicorn>=0.49.0",
+    "ultralytics>=8.4.76",
+    "torch>=2.12.1",
+    "torchvision>=0.24.0",
+]
 
-[tool.uv]
-package = false
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
 
-[tool.uv.workspace]
-members = ["classifications"]
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

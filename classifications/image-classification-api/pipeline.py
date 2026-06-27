@@ -1,9 +1,11 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
+from torch.hub import load_state_dict_from_url
 from torchvision.models import ResNet18_Weights, resnet18
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
@@ -11,6 +13,7 @@ IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 RESIZE_SIZE = 256
 IMAGE_SIZE = 224
 TOP_PREDICTIONS = 3
+WEIGHTS_DIR = Path.home() / ".cache" / "vision-pipelines-cookbook" / "weights"
 
 @dataclass
 class ModelResources:
@@ -26,7 +29,15 @@ def load_model_resources() -> ModelResources:
 
     weights = ResNet18_Weights.DEFAULT
     device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
-    model = resnet18(weights=weights).to(device)
+    WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
+    model = resnet18(weights=None).to(device)
+    state_dict = load_state_dict_from_url(
+        weights.url,
+        model_dir=str(WEIGHTS_DIR),
+        check_hash=True,
+        file_name=Path(weights.url).name,
+    )
+    model.load_state_dict(state_dict)
     model.eval()
     return ModelResources(weights=weights, model=model, device=device)
 
